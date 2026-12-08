@@ -9,7 +9,8 @@ import (
 	"os"
 	"time"
 
-	_ "github.com/easydev-org/easy-registry-s3blob" // registers "s3blob"
+	_ "github.com/easydev-org/easy-registry-s3blob" // registers the s3 blob backend
+	_ "github.com/easydev-org/easy-registry-generic" // the protocol this binary serves over s3
 	"github.com/easydev-org/easy-registry/core/server"
 )
 
@@ -18,9 +19,10 @@ func main() {
 	data := flag.String("data", "./data", "substrate root")
 	selfBase := flag.String("self-base", "", "external base URL")
 	proxy := flag.String("upstream-proxy", os.Getenv("HTTPS_PROXY"), "HTTP proxy for upstream fetches")
+	backend := flag.String("blob-backend", "s3", "blob backend (s3)")
 	flag.Parse()
 	if err := server.Serve(server.Options{
-		Listen: *listen, DataDir: *data, Protocols: []string{"s3blob"},
+		Listen: *listen, DataDir: *data, Protocols: []string{"generic"}, BlobBackend: *backend,
 		SelfBase: *selfBase, UpstreamProxy: *proxy, GCInterval: time.Hour, GCGrace: time.Hour,
 	}); err != nil {
 		log.Fatal(err)
